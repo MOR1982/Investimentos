@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Investimentos">
+<meta name="theme-color" content="#080c14">
+<title>Investimentos BR</title>
+
+<!-- Inline SVG icon as apple-touch-icon -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23080c14'/%3E%3Ccircle cx='90' cy='90' r='65' fill='none' stroke='%23c4a35e' stroke-width='6'/%3E%3Ctext x='90' y='105' text-anchor='middle' font-size='52' font-family='Georgia' fill='%23c4a35e'%3ER%24%3C/text%3E%3C/svg%3E">
+
+<link rel="manifest" id="manifest-placeholder">
+
+<style>
+  :root {
+    --gold: #c4a35e;
+    --gold-dim: rgba(196,163,94,0.15);
+    --bg: #080c14;
+    --bg2: #0e1520;
+    --text: #e8dcc8;
+    --text-dim: #8a7a6a;
+    --text-muted: #4a3f35;
+    --green: #86efac;
+    --blue: #7dd3fc;
+    --pink: #f9a8d4;
+    --purple: #a78bfa;
+    --orange: #fb923c;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, 'Times New Roman', serif;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    padding-top: var(--safe-top);
+    padding-bottom: calc(var(--safe-bot) + 80px);
+    overflow-x: hidden;
+  }
+
+  .grid-bg {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(196,163,94,0.04) 40px, rgba(196,163,94,0.04) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(196,163,94,0.04) 40px, rgba(196,163,94,0.04) 41px);
+  }
+
+  .container { max-width: 480px; margin: 0 auto; padding: 0 16px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  .header { text-align: center; padding: 32px 0 24px; }
+  .header-eyebrow { font-size: 10px; letter-spacing: 5px; color: var(--gold); text-transform: uppercase; margin-bottom: 10px; font-family: -apple-system, sans-serif; }
+  .header h1 { font-size: 32px; font-weight: 400; line-height: 1.2; color: #f0e6d0; }
+  .header h1 em { color: var(--gold); font-style: italic; }
+  .header-divider { width: 50px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 14px auto 0; }
+
+  /* CARD */
+  .card {
+    background: rgba(196,163,94,0.03);
+    border: 1px solid rgba(196,163,94,0.15);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .card-title { font-size: 10px; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; font-family: -apple-system, sans-serif; margin-bottom: 14px; }
+
+  /* INPUTS */
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .input-group { margin-bottom: 0; }
+  .input-group label { font-size: 10px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; display: block; margin-bottom: 8px; font-family: -apple-system, sans-serif; }
+  .input-wrap {
+    display: flex; align-items: center;
+    background: rgba(196,163,94,0.06);
+    border: 1px solid rgba(196,163,94,0.2);
+    border-radius: 10px;
+    padding: 11px 13px; gap: 6px;
+    transition: border-color 0.2s;
+  }
+  .input-wrap:focus-within { border-color: rgba(196,163,94,0.5); }
+  .input-wrap span { color: var(--gold); font-size: 13px; }
+  .input-wrap input {
+    background: transparent; border: none; outline: none;
+    color: #f0e6d0; font-size: 16px; width: 100%;
+    font-family: Georgia, serif;
+  }
+
+  /* PILL BUTTONS */
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    padding: 7px 14px; border-radius: 20px; border: 1px solid;
+    cursor: pointer; font-size: 13px; letter-spacing: 0.2px;
+    transition: all 0.2s; font-family: -apple-system, sans-serif;
+    background: transparent; -webkit-appearance: none;
+  }
+  .pill.active { background: rgba(196,163,94,0.15); border-color: var(--gold); color: var(--gold); }
+  .pill.inactive { border-color: rgba(196,163,94,0.2); color: var(--text-muted); }
+
+  /* RATE PILLS */
+  .rate-pill {
+    padding: 7px 12px; border-radius: 20px; border: 1px solid;
+    cursor: pointer; font-size: 12px; letter-spacing: 0.2px;
+    transition: all 0.2s; font-family: -apple-system, sans-serif;
+    background: transparent; display: flex; align-items: center; gap: 6px;
+    -webkit-appearance: none;
+  }
+  .rate-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* CHART */
+  .chart-wrap { position: relative; height: 220px; margin-top: 4px; }
+
+  /* TABLE */
+  .result-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .result-table th { 
+    padding: 8px 10px; text-align: left; color: var(--text-muted); 
+    font-weight: 400; font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+    font-family: -apple-system, sans-serif;
+    border-bottom: 1px solid rgba(196,163,94,0.1);
+  }
+  .result-table td { padding: 12px 10px; border-bottom: 1px solid rgba(196,163,94,0.06); vertical-align: middle; }
+  .result-table tr:last-child td { border-bottom: none; }
+  .result-table tr.best td:first-child { background: rgba(196,163,94,0.04); }
+
+  .badge { font-size: 10px; padding: 2px 7px; border-radius: 10px; margin-left: 4px; font-family: -apple-system, sans-serif; white-space: nowrap; }
+  .badge-ir { color: var(--green); background: rgba(134,239,172,0.1); }
+  .badge-best { color: var(--gold); background: rgba(196,163,94,0.15); }
+
+  .color-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+  /* FOOTER */
+  .footer { text-align: center; color: var(--text-muted); font-size: 11px; line-height: 1.7; padding: 8px 0 20px; font-family: -apple-system, sans-serif; }
+
+  /* INSTALL BANNER */
+  .install-banner {
+    display: none;
+    position: fixed; bottom: calc(var(--safe-bot) + 16px); left: 16px; right: 16px;
+    background: rgba(10,15,25,0.97);
+    border: 1px solid rgba(196,163,94,0.4);
+    border-radius: 14px; padding: 16px 18px;
+    z-index: 100; backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  }
+  .install-banner.show { display: flex; align-items: center; gap: 12px; }
+  .install-text { flex: 1; font-size: 13px; line-height: 1.5; font-family: -apple-system, sans-serif; }
+  .install-text strong { color: var(--gold); display: block; margin-bottom: 2px; font-size: 14px; }
+  .install-close { color: var(--text-muted); font-size: 20px; cursor: pointer; padding: 4px; line-height: 1; background: none; border: none; color: var(--text-muted); }
+
+  /* Section spacing */
+  .mb-12 { margin-bottom: 12px; }
+  .mt-12 { margin-top: 12px; }
+
+  .name-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div class="container">
+
+  <div class="header">
+    <div class="header-eyebrow">Calculadora de Rentabilidade</div>
+    <h1>Evolução de<br><em>Investimentos</em></h1>
+    <div class="header-divider"></div>
+  </div>
+
+  <!-- Inputs -->
+  <div class="card">
+    <div class="card-title">Configuração</div>
+
+    <div class="input-row mb-12">
+      <div class="input-group">
+        <label>Valor Inicial</label>
+        <div class="input-wrap">
+          <span>R$</span>
+          <input type="number" id="initialValue" value="10000" inputmode="numeric">
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Período</label>
+        <div class="pills" id="periodPills"></div>
+      </div>
+    </div>
+
+    <div class="input-group mb-12">
+      <label>Tipo de Aporte</label>
+      <div class="pills" id="depositTypePills"></div>
+    </div>
+
+    <div class="input-row" id="depositInputs">
+      <div class="input-group" id="monthlyGroup">
+        <label>Aporte Mensal</label>
+        <div class="input-wrap">
+          <span>R$</span>
+          <input type="number" id="monthlyDeposit" value="500" inputmode="numeric">
+        </div>
+      </div>
+      <div class="input-group" id="annualGroup" style="display:none">
+        <label>Aporte Anual</label>
+        <div class="input-wrap">
+          <span>R$</span>
+          <input type="number" id="annualDeposit" value="6000" inputmode="numeric">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rate selection -->
+  <div class="card">
+    <div class="card-title">Comparar Aplicações</div>
+    <div class="pills" id="ratePills"></div>
+  </div>
+
+  <!-- Chart -->
+  <div class="card">
+    <div class="card-title" id="chartTitle">Evolução Patrimonial</div>
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="card">
+    <div class="card-title" id="tableTitle">Resultado · com IR</div>
+    <div style="overflow-x:auto">
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>Aplicação</th>
+            <th>Taxa</th>
+            <th>Montante</th>
+            <th>Rend. Líq.</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>Selic 14,75% a.a. · IPCA estimado 4,5% a.a.</p>
+    <p>IR pela tabela regressiva (22,5% → 15%)</p>
+    <p style="margin-top:4px;color:var(--text-muted)">Simulação educativa · Rentabilidade passada não garante retornos futuros</p>
+  </div>
+
+</div>
+
+<!-- Install Banner (iOS) -->
+<div class="install-banner" id="installBanner">
+  <div style="font-size:28px">📲</div>
+  <div class="install-text">
+    <strong>Instalar no iPhone</strong>
+    Toque em <strong style="color:var(--gold)">Compartilhar</strong> depois <strong style="color:var(--gold)">"Tela de Início"</strong>
+  </div>
+  <button class="install-close" id="installClose">×</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+const RATES = {
+  selic:  { label: 'Selic / CDI 100%',  value: 14.75,           color: '#c4a35e', taxFree: false },
+  cdi90:  { label: 'CDI 90%',           value: 14.75 * 0.9,     color: '#7dd3fc', taxFree: false },
+  cdb120: { label: 'CDB 120% CDI',      value: 14.75 * 1.2,     color: '#fb923c', taxFree: false },
+  ipca:   { label: 'IPCA + 6%',         value: 4.5 + 6,         color: '#86efac', taxFree: false },
+  lci:    { label: 'LCI / LCA',         value: 13.5,            color: '#f9a8d4', taxFree: true  },
+  poupanca:{ label: 'Poupança',         value: 6.17,            color: '#a78bfa', taxFree: true  },
+};
+
+const IR_TABLE = [
+  { months: 6,        rate: 0.225 },
+  { months: 12,       rate: 0.20  },
+  { months: 24,       rate: 0.175 },
+  { months: Infinity, rate: 0.15  },
+];
+
+const PERIODS = [1,2,3,5,10,20,30];
+const DEPOSIT_TYPES = [['monthly','Mensal'],['annual','Anual'],['both','Ambos']];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let state = {
+  initialValue: 10000,
+  monthlyDeposit: 500,
+  annualDeposit: 6000,
+  depositType: 'monthly',
+  period: 5,
+  selectedRates: ['selic','poupanca','lci'],
+};
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+const fmtBRL = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const fmtPct = v => v.toFixed(2).replace('.', ',') + '%';
+
+function getIR(months) {
+  return IR_TABLE.find(t => months <= t.months)?.rate ?? 0.15;
+}
+
+function calcFinal(rateKey, months) {
+  const cfg = RATES[rateKey];
+  const annualRate = cfg.value;
+  const mr = Math.pow(1 + annualRate / 100, 1/12) - 1;
+  let total = state.initialValue;
+  const { depositType, monthlyDeposit, annualDeposit } = state;
+
+  for (let i = 1; i <= months; i++) {
+    total *= (1 + mr);
+    if (depositType === 'monthly' || depositType === 'both') total += monthlyDeposit;
+    if ((depositType === 'annual' || depositType === 'both') && i % 12 === 0) total += annualDeposit;
+  }
+
+  if (!cfg.taxFree && months > 0) {
+    const invested = calcInvested(months);
+    const gain = total - invested;
+    total = invested + gain * (1 - getIR(months));
+  }
+  return Math.round(total);
+}
+
+function calcInvested(months) {
+  const { initialValue, depositType, monthlyDeposit, annualDeposit } = state;
+  let v = initialValue;
+  if (depositType === 'monthly' || depositType === 'both') v += monthlyDeposit * months;
+  if (depositType === 'annual'  || depositType === 'both') v += annualDeposit * Math.floor(months / 12);
+  return v;
+}
+
+// ── CHART ─────────────────────────────────────────────────────────────────────
+let chart = null;
+
+function buildChartData() {
+  const months = state.period * 12;
+  const step = months <= 12 ? 1 : months <= 36 ? 3 : months <= 60 ? 6 : 12;
+  const labels = [];
+  const points = {};
+  state.selectedRates.forEach(k => points[k] = []);
+
+  for (let m = 0; m <= months; m += step) {
+    if (m === 0) labels.push('Início');
+    else if (m % 12 === 0) labels.push(m/12 + 'a');
+    else labels.push(m + 'm');
+
+    state.selectedRates.forEach(k => {
+      points[k].push(calcFinal(k, m));
+    });
+  }
+  // Always include the last point
+  if ((months % step) !== 0) {
+    labels.push(state.period + 'a');
+    state.selectedRates.forEach(k => points[k].push(calcFinal(k, months)));
+  }
+  return { labels, points };
+}
+
+function renderChart() {
+  const { labels, points } = buildChartData();
+  const ctx = document.getElementById('chart').getContext('2d');
+
+  const datasets = state.selectedRates.map(k => ({
+    label: RATES[k].label,
+    data: points[k],
+    borderColor: RATES[k].color,
+    backgroundColor: RATES[k].color + '18',
+    borderWidth: 2,
+    pointRadius: 0,
+    pointHoverRadius: 5,
+    fill: false,
+    tension: 0.3,
+  }));
+
+  if (chart) {
+    chart.data.labels = labels;
+    chart.data.datasets = datasets;
+    chart.update();
+  } else {
+    chart = new Chart(ctx, {
+      type: 'line',
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 400 },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: 'rgba(10,15,25,0.95)',
+            borderColor: 'rgba(196,163,94,0.3)',
+            borderWidth: 1,
+            titleColor: '#c4a35e',
+            bodyColor: '#e8dcc8',
+            callbacks: {
+              label: ctx => `${ctx.dataset.label}: ${fmtBRL(ctx.raw)}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(196,163,94,0.07)' },
+            ticks: { color: '#6b5d4f', font: { size: 10 }, maxTicksLimit: 8 }
+          },
+          y: {
+            grid: { color: 'rgba(196,163,94,0.07)' },
+            ticks: {
+              color: '#6b5d4f', font: { size: 10 },
+              callback: v => v >= 1e6 ? (v/1e6).toFixed(1)+'M' : v >= 1e3 ? (v/1e3).toFixed(0)+'k' : v
+            }
+          }
+        }
+      }
+    });
+  }
+}
+
+// ── TABLE ─────────────────────────────────────────────────────────────────────
+function renderTable() {
+  const months = state.period * 12;
+  const invested = calcInvested(months);
+
+  const rows = state.selectedRates.map(k => ({
+    key: k,
+    final: calcFinal(k, months),
+    cfg: RATES[k],
+  })).sort((a,b) => b.final - a.final);
+
+  const tbody = document.getElementById('resultsBody');
+  tbody.innerHTML = '';
+
+  rows.forEach((row, i) => {
+    const gain = row.final - invested;
+    const pct = ((row.final / invested) - 1) * 100;
+    const tr = document.createElement('tr');
+    if (i === 0) tr.className = 'best';
+
+    tr.innerHTML = `
+      <td>
+        <div class="name-line">
+          <span class="color-dot" style="background:${row.cfg.color}"></span>
+          <span style="color:${i===0?'#f0e6d0':'#c0b09a'};font-size:12px">${row.cfg.label}</span>
+          ${row.cfg.taxFree ? '<span class="badge badge-ir">★IR</span>' : ''}
+          ${i===0 ? '<span class="badge badge-best">🏆</span>' : ''}
+        </div>
+      </td>
+      <td style="color:var(--gold);white-space:nowrap">${fmtPct(row.cfg.value)}</td>
+      <td style="color:${i===0?'var(--gold)':'var(--text)'};font-weight:${i===0?700:400};white-space:nowrap">${fmtBRL(row.final)}</td>
+      <td style="color:var(--green);white-space:nowrap">+${fmtBRL(gain)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('tableTitle').textContent =
+    `Resultado em ${state.period} ${state.period===1?'ano':'anos'} · com IR`;
+  document.getElementById('chartTitle').textContent =
+    `Evolução · ${state.period} ${state.period===1?'ano':'anos'}`;
+}
+
+// ── PILLS ─────────────────────────────────────────────────────────────────────
+function renderPeriodPills() {
+  const container = document.getElementById('periodPills');
+  container.innerHTML = '';
+  PERIODS.forEach(y => {
+    const btn = document.createElement('button');
+    btn.textContent = y + 'a';
+    btn.className = 'pill ' + (state.period === y ? 'active' : 'inactive');
+    btn.onclick = () => { state.period = y; refresh(); };
+    container.appendChild(btn);
+  });
+}
+
+function renderDepositTypePills() {
+  const container = document.getElementById('depositTypePills');
+  container.innerHTML = '';
+  DEPOSIT_TYPES.forEach(([v, l]) => {
+    const btn = document.createElement('button');
+    btn.textContent = l;
+    btn.className = 'pill ' + (state.depositType === v ? 'active' : 'inactive');
+    btn.onclick = () => {
+      state.depositType = v;
+      updateDepositVisibility();
+      refresh();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function updateDepositVisibility() {
+  const mg = document.getElementById('monthlyGroup');
+  const ag = document.getElementById('annualGroup');
+  mg.style.display = (state.depositType === 'monthly' || state.depositType === 'both') ? '' : 'none';
+  ag.style.display = (state.depositType === 'annual'  || state.depositType === 'both') ? '' : 'none';
+  renderDepositTypePills();
+}
+
+function renderRatePills() {
+  const container = document.getElementById('ratePills');
+  container.innerHTML = '';
+  Object.entries(RATES).forEach(([k, cfg]) => {
+    const btn = document.createElement('button');
+    btn.className = 'rate-pill';
+    const active = state.selectedRates.includes(k);
+    btn.style.borderColor = active ? cfg.color : 'rgba(196,163,94,0.2)';
+    btn.style.color = active ? cfg.color : '#4a3f35';
+    btn.style.background = active ? cfg.color + '18' : 'transparent';
+    btn.innerHTML = `<span class="rate-dot" style="background:${active ? cfg.color : '#333'}"></span>${cfg.label}${cfg.taxFree ? ' <span style="font-size:10px;opacity:0.7">★IR</span>' : ''}`;
+    btn.onclick = () => {
+      if (state.selectedRates.includes(k)) {
+        if (state.selectedRates.length > 1) state.selectedRates = state.selectedRates.filter(x => x !== k);
+      } else {
+        state.selectedRates = [...state.selectedRates, k];
+      }
+      renderRatePills();
+      refresh();
+    };
+    container.appendChild(btn);
+  });
+}
+
+// ── REFRESH ───────────────────────────────────────────────────────────────────
+function refresh() {
+  renderPeriodPills();
+  renderChart();
+  renderTable();
+}
+
+// ── INPUTS ────────────────────────────────────────────────────────────────────
+function setupInputs() {
+  ['initialValue','monthlyDeposit','annualDeposit'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('change', () => {
+      const v = parseFloat(el.value);
+      if (!isNaN(v) && v >= 0) {
+        state[id] = v;
+        refresh();
+      }
+    });
+  });
+}
+
+// ── PWA MANIFEST (inline) ─────────────────────────────────────────────────────
+function injectManifest() {
+  const manifest = {
+    name: 'Investimentos BR',
+    short_name: 'Investimentos',
+    description: 'Calculadora de rentabilidade de investimentos brasileiros',
+    start_url: '.',
+    display: 'standalone',
+    background_color: '#080c14',
+    theme_color: '#080c14',
+    orientation: 'portrait',
+    icons: [
+      {
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23080c14'/%3E%3Ccircle cx='256' cy='256' r='180' fill='none' stroke='%23c4a35e' stroke-width='18'/%3E%3Ctext x='256' y='300' text-anchor='middle' font-size='160' font-family='Georgia' fill='%23c4a35e'%3ER%24%3C/text%3E%3C/svg%3E",
+        sizes: '512x512',
+        type: 'image/svg+xml',
+        purpose: 'any maskable'
+      }
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  document.getElementById('manifest-placeholder').href = url;
+}
+
+// ── SERVICE WORKER (inline) ───────────────────────────────────────────────────
+function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  const swCode = `
+const CACHE = 'inv-br-v1';
+const CHART_URL = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE).then(c => c.addAll([CHART_URL]).catch(()=>{}))
+  );
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys =>
+    Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))
+  ));
+  self.clients.claim();
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(cached => cached || fetch(e.request).then(resp => {
+      if (resp.ok) {
+        const clone = resp.clone();
+        caches.open(CACHE).then(c => c.put(e.request, clone));
+      }
+      return resp;
+    }).catch(() => cached))
+  );
+});
+  `;
+  const blob = new Blob([swCode], {type:'text/javascript'});
+  const url = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url).catch(()=>{});
+}
+
+// ── INSTALL PROMPT (iOS) ──────────────────────────────────────────────────────
+function checkInstallPrompt() {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true;
+  const dismissed = sessionStorage.getItem('install-dismissed');
+  if (isIOS && !isStandalone && !dismissed) {
+    setTimeout(() => {
+      document.getElementById('installBanner').classList.add('show');
+    }, 3000);
+  }
+  document.getElementById('installClose').onclick = () => {
+    document.getElementById('installBanner').classList.remove('show');
+    sessionStorage.setItem('install-dismissed', '1');
+  };
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  injectManifest();
+  registerSW();
+  renderPeriodPills();
+  renderDepositTypePills();
+  renderRatePills();
+  setupInputs();
+  renderChart();
+  renderTable();
+  checkInstallPrompt();
+});
+</script>
+</body>
+</html>
